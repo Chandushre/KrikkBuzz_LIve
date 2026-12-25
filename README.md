@@ -1,92 +1,309 @@
-# Krikbuzz Live — Broadcast Edition
+<div align="center">
+🏏 Krikbuzz Live — Broadcast Edition
+Every ball. Every moment. One match centre.
+A real-time cricket match experience built around live delivery updates, match analytics, fan predictions, community chat, and grounded match intelligence.
+![Next.js](https://img.shields.io/badge/Next.js-App%20Router-000000?logo=next.js)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
+![Fastify](https://img.shields.io/badge/Fastify-API-000000?logo=fastify)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-Database-4169E1?logo=postgresql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-Messaging-DC382D?logo=redis&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-informational)
+Repository
+</div>
+---
+Product preview
+Krikbuzz Live uses an obsidian and midnight-navy visual system, electric-blue actions, restrained cricket-gold highlights, and rose wicket states. The landing page introduces the match experience; the authenticated match-centre brings its core tools into one workspace.
+<p align="center">
+  <img src="docs/screenshots/landing-hero.webp" alt="Krikbuzz Live landing page hero" width="100%">
+</p>
+<p align="center">
+  <em>Landing experience — stadium-inspired hero and match-centre entry point.</em>
+</p>
+At a glance
+Experience	What it provides
+Live match centre	Scoreboard, over progression, delivery feed and sync state
+Match analytics	Runs-per-over visualisation, innings progression and over summaries
+Fan predictions	Over-run category predictions and scoring
+Fan zone	Match-focused fan conversation with moderation and rate limiting
+Ask the Match	Questions answered from available recorded match facts
+Admin console	Role-restricted simulator and match operations
+Interface gallery
+01 · Landing and access
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/landing-hero.webp" alt="Landing hero"></td>
+    <td width="50%"><img src="docs/screenshots/landing-features-signup.webp" alt="Product features and fan signup"></td>
+  </tr>
+</table>
+02 · Match centre
+<p align="center">
+  <img src="docs/screenshots/match-centre-scoreboard.png" alt="Live match scoreboard" width="100%">
+</p>
+<p align="center">
+  <img src="docs/screenshots/overview-dashboard.webp" alt="Match overview dashboard" width="100%">
+</p>
+03 · Live delivery feed
+<p align="center">
+  <img src="docs/screenshots/live-centre-ball-feed.webp" alt="Ball-by-ball commentary and match pulse" width="100%">
+</p>
+04 · Match analytics
+<table>
+  <tr>
+    <td width="50%"><img src="docs/screenshots/analytics-dashboard.webp" alt="Analytics dashboard"></td>
+    <td width="50%"><img src="docs/screenshots/over-summary.webp" alt="Over summary table"></td>
+  </tr>
+</table>
+05 · Fan predictions
+<p align="center">
+  <img src="docs/screenshots/fan-predictions.webp" alt="Fan predictions and leaderboard" width="100%">
+</p>
+06 · Fan zone
+<p align="center">
+  <img src="docs/screenshots/fan-zone-chat.webp" alt="Fan zone chat" width="100%">
+</p>
+07 · Ask the Match
+<p align="center">
+  <img src="docs/screenshots/ask-the-match.webp" alt="Ask the Match AI interface" width="100%">
+</p>
+---
+What the product does
+Live match experience: Displays match score, wickets, overs, run rate, recent deliveries and delivery commentary.
+Real-time event delivery: Uses a WebSocket connection for live match events and supports replay from a supplied sequence number.
+Match analytics: Presents run-rate and innings progression views derived from recorded delivery data.
+Fan predictions: Lets authenticated fans choose a runs category for an innings and over.
+Leaderboard: Displays prediction points and fan performance.
+Fan zone: Provides match chat with message validation and moderation.
+Ask the Match: Answers supported questions using structured facts available from the match records; unsupported questions should be declined.
+Role-aware access: Public signup creates fan accounts. Administrative capabilities are intended for server-provisioned administrators.
+Match simulation: Provides a development/demo match event stream. The stadium artwork is project-generated and is not a photograph of a specific venue.
+> **Demo-data note:** The screenshots show the application using simulated match data. Player identity chips are illustrative team/initial treatments, not licensed player photographs. This project should not be represented as an official live cricket data service.
+---
+Architecture
+Krikbuzz Live is organised as a TypeScript monorepo with a web application, API application and shared package.
+```mermaid
+flowchart TB
+    FAN["Fan / Administrator"]
+    WEB["Next.js Web Application"]
+    API["Fastify API"]
+    WS["WebSocket Server"]
+    DB[("PostgreSQL")]
+    REDIS[("Redis · optional")]
+    SHARED["Shared cricket rules and scoring"]
+    LLM["Optional LLM adapter"]
 
-A TypeScript monorepo for a real-time cricket match centre. This release refreshes the product experience using the supplied CarePath project's multi-section landing page, protected role-aware layouts, dashboard navigation, and operational-console patterns as structural inspiration. It does not copy CarePath healthcare code or data.
+    FAN --> WEB
+    WEB -->|"HTTP + Bearer JWT"| API
+    WEB <-->|"Match events"| WS
+    API --> DB
+    API --> SHARED
+    API -.-> REDIS
+    API -.-> LLM
+    WS -.-> REDIS
+```
+Real-time delivery lifecycle
+```mermaid
+sequenceDiagram
+    participant SIM as Match simulator
+    participant API as Fastify API
+    participant DB as PostgreSQL
+    participant BUS as Redis / local fan-out
+    participant CLIENT as Web client
 
-## Visual direction
-- Obsidian / midnight-navy interface, electric blue primary actions, restrained cricket-gold highlights, rose wicket states.
-- Full-width stadium hero, editorial landing page, feature overview, match-centre access panel.
-- Authenticated match-centre shell with overview, live centre, analytics, predictions, fan zone, Ask the Match and admin console.
-- Admin navigation and simulator controls are only rendered for a user whose server-issued role is `admin`.
-- Stadium artwork is generated for this project and stored locally at `apps/web/public/stadium-night.png`. It is not a photograph of a specific venue.
-- Player identity chips use team/initial treatments; do not mistake them for licensed player photographs.
-
-## Stack
-- `apps/web`: Next.js App Router, React, TypeScript, Tailwind CSS.
-- `apps/api`: Fastify, WebSocket (`ws`), Zod, JWT, bcryptjs, Prisma, PostgreSQL, optional Redis.
-- `packages/shared`: shared cricket rules and prediction scoring.
-- `docker-compose.yml`: PostgreSQL and Redis services.
-
-## Local setup (Windows PowerShell)
-1. Install Node.js 20+ and Docker Desktop.
-2. From this folder run:
-   ```powershell
-   npm install
-   docker compose up -d
-   Copy-Item apps/api/.env.example apps/api/.env
-   ```
-3. Set the database and auth values in `apps/api/.env`:
-   ```env
-   DATABASE_URL="postgresql://krikbuzz:krikbuzz@localhost:5432/krikbuzz?schema=public"
-   REDIS_URL="redis://localhost:6379"
-   JWT_SECRET="replace-with-a-long-random-secret"
-   WEB_ORIGIN="http://localhost:3000"
-   ```
-4. Prepare Prisma and database:
-   ```powershell
-   npm run db:generate
-   npm run db:migrate
-   ```
-5. Start both apps:
-   ```powershell
-   npm run dev
-   ```
-6. Open `http://localhost:3000`; API health is `http://localhost:4000/api/health`.
-
-### Admin account
-Public signup always creates a `fan`. Admin must be provisioned server-side using the environment-backed admin seed command. See `apps/api/.env.example` and `apps/api/src/seed-admin.ts`; never promote a user by editing browser storage or sending a role from the client.
-
-## Main routes
-- `GET /api/health`
-- `POST /api/auth/signup`, `POST /api/auth/login`
-- `GET /api/matches`
-- `GET /api/matches/:id/balls?since=N`
-- WebSocket `/ws?matchId=demo&since=N`
-- `POST /api/matches/:id/predictions`
-- `GET /api/matches/:id/leaderboard`
-- `GET` and `POST /api/matches/:id/chat`
-- `POST /api/matches/:id/ask`
-- Admin-only `POST /api/matches/:id/simulate`
-
-## Feature map
-- Landing / access page with sign-in and fan signup.
-- Role-aware dashboard navigation; admin-only match operations panel.
-- Live match hero and ball-by-ball replay/live WebSocket stream.
-- Delivery-derived over chart and innings progression.
-- Prediction form and leaderboard.
-- Moderated fan chat and grounded Ask the Match interface.
-- Browser notification permission and Web Speech API voice input.
-- Service-worker registration and locally cached score history.
-
-## Verification report (honest status)
-Checks run while preparing this archive:
-- Shared TypeScript build: **passed**.
-- Shared unit tests: **6 passed, 0 failed**.
-- Updated `apps/web/app/page.tsx` TypeScript/JSX transpile syntax diagnostics: **0**.
-- Archive integrity: checked after packaging.
-
-Not verified in this environment:
-- Full Next.js production build (Next.js executable was not available in the supplied dependency cache).
-- Full API build against installed runtime dependencies.
-- PostgreSQL/Redis integration, auth flows, admin seeding, and end-to-end browser workflows.
-- Full HTTP contract suite and 50+ concurrent WebSocket load test.
-- 100% compliance with every competition rubric item.
-
-Do not represent the unexecuted checks as passing. Run `npm run build` and `npm test` in the target Windows environment after dependency installation, then run the WebSocket load script against the live API and record actual measurements.
-
-## Known engineering follow-ups
-The underlying competition codebase's own `COMPETITION_STATUS.md` records outstanding work: distributed Redis sliding-window chat limiting, concurrency-safe prediction scoring/locking, complete T20 innings/batter/bowler/chase semantics, strict LLM JSON/circuit-breaker implementation, real database-backed contract tests, and measured 50-client load results. The refreshed UI does not magically complete those backend requirements. Treat them as release gates.
-
-## Walkthrough narrative
-1. Reconnect replay: a fan reconnects with the last seen sequence; the server replays persisted deliveries after that sequence in ascending order before live events.
-2. Grounded AI: retrieve structured match facts first, then constrain answer generation to those facts and refuse unsupported questions.
-3. Scaling: at 100,000 concurrent fans, separate WebSocket gateways from API workers, use Redis streams/pub-sub or a durable event log for fan-out, partition match event persistence, apply backpressure and connection admission, cache snapshots, and enforce provider quotas/circuit breakers for AI.
+    SIM->>API: Create delivery event
+    API->>DB: Persist delivery
+    DB-->>API: Stored event
+    API->>BUS: Publish match event
+    BUS-->>CLIENT: Broadcast event
+    CLIENT->>CLIENT: Update score and delivery feed
+```
+The exact runtime path depends on the configured Redis availability. The current implementation also contains a local WebSocket fan-out path.
+Fan journey
+```mermaid
+flowchart LR
+    A["Landing page"] --> B["Sign up / sign in"]
+    B --> C["Match overview"]
+    C --> D["Live centre"]
+    C --> E["Analytics"]
+    C --> F["Predictions"]
+    C --> G["Fan zone"]
+    C --> H["Ask the Match"]
+    F --> I["Prediction scoring"]
+    I --> J["Leaderboard"]
+```
+---
+Technology stack
+Area	Technology
+Web	Next.js App Router, React, TypeScript
+Styling and UI	Tailwind CSS, Framer Motion, Lucide
+API	Node.js, Fastify, TypeScript
+Real-time	`ws` WebSocket library
+Data	PostgreSQL, Prisma ORM
+Messaging	Redis, ioredis (optional configuration)
+Validation	Zod
+Authentication	JWT and bcryptjs
+Shared logic	`packages/shared` cricket rules and prediction scoring
+Local infrastructure	Docker Compose
+---
+Repository layout
+```text
+Krikbuzz_Live/
+├── apps/
+│   ├── web/                 # Next.js application
+│   └── api/                 # Fastify API and WebSocket server
+├── packages/
+│   └── shared/              # Shared cricket rules and scoring
+├── docs/
+│   └── screenshots/         # README product screenshots
+├── scripts/
+├── docker-compose.yml
+├── package.json
+├── package-lock.json
+├── pnpm-workspace.yaml
+├── tsconfig.base.json
+├── setup-windows.ps1
+├── .env.example
+├── .gitignore
+├── ARCHITECTURE.md
+├── COMPETITION_STATUS.md
+└── README.md
+```
+---
+Run locally · Windows PowerShell
+Prerequisites
+Node.js 20 or later
+npm
+Docker Desktop
+Git
+1. Clone the repository
+```powershell
+git clone https://github.com/Chandushre/KrikkBuzz_LIve.git
+cd KrikkBuzz_LIve
+```
+2. Install dependencies
+```powershell
+npm install
+```
+3. Configure environment variables
+For the supplied project configuration, copy the API environment template:
+```powershell
+Copy-Item apps/api/.env.example apps/api/.env
+```
+Open `apps/api/.env` and configure the database, JWT and web-origin values. Example values for a local development environment:
+```env
+DATABASE_URL="postgresql://krikbuzz:krikbuzz@localhost:5432/krikbuzz?schema=public"
+REDIS_URL="redis://localhost:6379"
+JWT_SECRET="replace-with-a-long-random-secret"
+WEB_ORIGIN="http://localhost:3000"
+```
+Use your own strong secret. Do not commit `.env` files or real credentials.
+4. Start local services
+```powershell
+docker compose up -d
+```
+Check service status:
+```powershell
+docker compose ps
+```
+5. Generate Prisma Client and apply migrations
+```powershell
+npm run db:generate
+npm run db:migrate
+```
+6. Start the applications
+```powershell
+npm run dev
+```
+Open the web application at:
+Web: `http://localhost:3000`
+API health: `http://localhost:4000/api/health`
+The health endpoint should return:
+```json
+{
+  "status": "ok"
+}
+```
+> Use the environment-file location and scripts in the checked-out repository as the source of truth. If the project templates change, update these instructions to match.
+---
+Authentication and admin access
+Public signup creates a `fan` account.
+The client must not be trusted to assign its own role.
+Admin access is intended to be provisioned server-side using environment-backed seed configuration.
+Protected API requests use a Bearer JWT.
+See `apps/api/.env.example` and `apps/api/src/seed-admin.ts` for the admin provisioning flow if those files are present in your checkout. Never promote an account by editing browser storage or trusting a role supplied by the client.
+---
+API reference
+The following routes are documented by the current server implementation. Protected routes require authentication unless otherwise specified.
+Method	Route	Purpose
+`GET`	`/api/health`	Health check
+`POST`	`/api/auth/signup`	Create fan account
+`POST`	`/api/auth/login`	Authenticate and issue token
+`GET`	`/api/matches`	List matches
+`GET`	`/api/matches/:id/balls?since=N`	Retrieve delivery events after sequence `N`
+`POST`	`/api/matches/:id/predictions`	Submit an over prediction
+`GET`	`/api/matches/:id/leaderboard`	Retrieve prediction leaderboard
+`GET`	`/api/matches/:id/chat`	Retrieve chat messages
+`POST`	`/api/matches/:id/chat`	Submit a chat message
+`POST`	`/api/matches/:id/ask`	Ask a match question
+`POST`	`/api/matches/:id/simulate`	Admin simulator controls
+`WS`	`/ws?matchId=demo&since=N`	Connect to match event stream
+A prediction-window endpoint may be present in a local working copy if the corresponding route has been added. Confirm that route in `apps/api/src/server.ts` before documenting it as part of a pushed release.
+---
+Prediction model
+The prediction interface offers three run buckets:
+Bucket	Predicted over total
+`0-5`	0 to 5 runs
+`6-10`	6 to 10 runs
+`11+`	11 or more runs
+The shared scoring utility defines the prediction scoring rules. The intended scoring shown in the application is:
+Outcome	Points
+Exact bucket	10
+Adjacent bucket	3
+Otherwise	0
+Prediction locking and scoring should be treated as release-critical behavior and verified under concurrent requests before production use.
+---
+Verification and release status
+The supplied Broadcast Edition notes report the following checks from the archive preparation process:
+Check	Reported result
+Shared TypeScript build	Passed
+Shared unit tests	6 passed, 0 failed
+Updated web page TypeScript/JSX transpile diagnostics	0
+Archive integrity	Checked after packaging
+The following were not verified in that environment:
+Full Next.js production build.
+Full API build against installed runtime dependencies.
+PostgreSQL and Redis integration.
+Signup, login and admin seed end-to-end flows.
+Full HTTP contract suite.
+50+ concurrent WebSocket load test and latency measurements.
+Full compliance with every competition rubric requirement.
+Run the available build and test scripts in your own environment and record their actual results before claiming production readiness.
+---
+Known engineering follow-ups
+The underlying competition status notes identify work that remains important before a production release:
+Distributed Redis sliding-window chat rate limiting.
+Concurrency-safe prediction scoring and locking.
+Complete T20 innings, batter, bowler and chase semantics.
+Strict LLM JSON validation and circuit-breaker behavior.
+Database-backed API contract tests.
+Measured WebSocket load results with 50+ concurrent clients.
+The refreshed interface does not by itself complete these backend requirements. See `COMPETITION_STATUS.md` for the project status record.
+---
+Scaling considerations
+For a high-concurrency deployment, a future architecture could:
+Separate WebSocket gateways from API workers.
+Use Redis Streams, Pub/Sub or a durable event log for event fan-out.
+Partition match-event persistence by match or time.
+Apply connection admission control and backpressure.
+Cache match snapshots for reconnecting clients.
+Enforce AI provider quotas, timeouts and circuit breakers.
+These are architectural considerations, not claims of measured production capacity.
+---
+Screenshots
+All README screenshots are stored locally in `docs/screenshots/`. They are included in this repository so GitHub can render the gallery without external image hosting.
+Credits
+Project: Krikbuzz Live — Broadcast Edition  
+Developer: Chandu Shree  
+GitHub: @Chandushre
+<div align="center">
+Built for cricket fans. Built to make every ball count. 🏏
+</div>
