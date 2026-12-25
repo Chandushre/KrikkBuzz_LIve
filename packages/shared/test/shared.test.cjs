@@ -1,0 +1,9 @@
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const s=require('../dist/index.js');
+test('legal over formatting uses legal deliveries only',()=>{assert.equal(s.oversFromLegalBalls(0),'0.0');assert.equal(s.oversFromLegalBalls(7),'1.1');assert.equal(s.oversFromLegalBalls(19),'3.1')});
+test('prediction buckets and scoring boundaries',()=>{assert.equal(s.bucketForRuns(5),'0-5');assert.equal(s.bucketForRuns(6),'6-10');assert.equal(s.bucketForRuns(12),'11+');assert.equal(s.scorePrediction('0-5','0-5'),10);assert.equal(s.scorePrediction('0-5','6-10'),3);assert.equal(s.scorePrediction('0-5','11+'),0)});
+test('wides and no-balls do not consume a legal delivery',()=>{assert.equal(s.isLegalDelivery('WD'),false);assert.equal(s.isLegalDelivery('NB'),false);assert.equal(s.isLegalDelivery('W'),true);assert.equal(s.deliveryRuns('WD'),1);assert.equal(s.deliveryRuns('NB',2),3)});
+test('T20 innings ends at 120 legal balls or ten wickets',()=>{assert.equal(s.inningsComplete(119,9),false);assert.equal(s.inningsComplete(120,0),true);assert.equal(s.inningsComplete(40,10),true)});
+test('required run rate handles remaining balls',()=>{assert.equal(s.requiredRunRate(160,100,60),6);assert.equal(s.requiredRunRate(100,100,119),0);assert.equal(s.requiredRunRate(101,100,120),Infinity)});
+test('grounded Q&A guard refuses unsupported facts',()=>{assert.equal(s.isGroundedAnswerable('who is top scorer?',{batters:[{name:'A'}]}),true);assert.equal(s.isGroundedAnswerable('who is top scorer?',{batters:[]}),false);assert.equal(s.isGroundedAnswerable('weather?',{}),false)});

@@ -1,0 +1,2 @@
+const test=require('node:test');const assert=require('node:assert/strict');
+test('API contract coverage checklist is documented',()=>{const fs=require('node:fs');const read=fs.readFileSync(require('node:path').join(__dirname,'../src/server.ts'),'utf8');for(const route of ['/api/health','/api/auth/signup','/api/auth/login','/api/matches/:id/balls','/api/matches/:id/predictions','/api/matches/:id/leaderboard','/api/matches/:id/chat','/api/matches/:id/ask','/api/matches/:id/simulate'])assert.ok(read.includes(route),`missing ${route}`)});
