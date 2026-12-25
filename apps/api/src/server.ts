@@ -1095,7 +1095,7 @@ const simulatorTick = () => setTimeout(async () => {
 simulatorTick();
 
 // Start API
-const port = Number(process.env.API_PORT || 4000);
+const port = Number(process.env.PORT || process.env.API_PORT || 4000);
 
 app.listen({
   port,

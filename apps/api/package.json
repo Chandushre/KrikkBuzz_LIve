@@ -11,26 +11,26 @@
     "seed:admin": "tsx src/seed-admin.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.750.0",
     "@fastify/cors": "^10.0.2",
     "@fastify/rate-limit": "^10.2.1",
-    "@prisma/client": "^6.2.1",
     "@krikbuzz/shared": "*",
+    "@prisma/client": "^6.2.1",
     "bcryptjs": "^2.4.3",
     "dotenv": "^16.4.7",
     "fastify": "^5.2.1",
     "ioredis": "^5.4.2",
     "jsonwebtoken": "^9.0.2",
-    "zod": "^3.24.1",
     "ws": "^8.18.0",
-    "@aws-sdk/client-bedrock-runtime": "^3.750.0"
+    "zod": "^3.24.1"
   },
   "devDependencies": {
     "@types/bcryptjs": "^2.4.6",
-    "@types/jsonwebtoken": "^9.0.7",
-    "@types/node": "^22.10.5",
-    "@types/ws": "^8.5.13",
+    "@types/jsonwebtoken": "^9.0.10",
+    "@types/node": "^22.20.8",
+    "@types/ws": "^8.18.2",
+    "prisma": "^6.2.1",
     "tsx": "^4.19.2",
-    "typescript": "^5.7.3",
-    "prisma": "^6.2.1"
+    "typescript": "^5.7.3"
   }
 }
