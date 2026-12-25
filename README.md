@@ -106,7 +106,6 @@ Krikbuzz Live uses an obsidian and midnight-navy visual system, electric-blue ac
 - **Fan predictions:** Lets authenticated fans choose a runs category for an innings and over.
 - **Leaderboard:** Displays prediction points and fan performance.
 - **Fan zone:** Provides match chat with message validation and moderation.
-- **Ask the Match:** Answers supported questions using structured facts available from the match records; unsupported questions should be declined.
 - **Role-aware access:** Public signup creates fan accounts. Administrative capabilities are intended for server-provisioned administrators.
 - **Match simulation:** Provides a development/demo match event stream. The stadium artwork is project-generated and is not a photograph of a specific venue.
 
