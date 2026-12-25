@@ -3,8 +3,8 @@
 
 ### Every ball. Every moment. One match centre.
 
-A real-time cricket match experience built around live delivery updates,
-match analytics, fan predictions, community chat, and grounded match
+A real-time cricket experience featuring live delivery updates, match
+analytics, fan predictions, community chat, and match-grounded
 intelligence.
 
 [![Next.js](https://img.shields.io/badge/Next.js-App%20Router-000000?logo=next.js)](https://nextjs.org/)
@@ -15,23 +15,35 @@ intelligence.
 [![License](https://img.shields.io/badge/License-MIT-informational)](LICENSE)
 
 **[Live Website](https://krikbuzz-live-nine-flax.vercel.app)** · **[Live
-API](https://krikkbuzz-live-1.onrender.com)** ·
-**[Repository](https://github.com/Chandushre/KrikkBuzz_LIve)**
+API](https://krikkbuzz-live-1.onrender.com)** · **[API
+Health](https://krikbuzz-live-1.onrender.com/api/health)** · **[GitHub
+Repository](https://github.com/Chandushre/KrikkBuzz_LIve)**
 :::
 
 ------------------------------------------------------------------------
 
 ## Live deployment
 
--   **Frontend (Vercel):** https://krikbuzz-live-nine-flax.vercel.app
--   **Backend API (Render):** https://krikkbuzz-live-1.onrender.com
--   **API health check:**
-    https://krikkbuzz-live-1.onrender.com/api/health
+Krikbuzz Live is deployed as a separate frontend and backend:
 
-The frontend is deployed on Vercel and connects to the Fastify API
-hosted on Render. The Render free instance may spin down after
-inactivity, so the first API request after a period of inactivity can
-take longer while the service wakes up.
+  --------------------------------------------------------------------------------------------------
+  Component               Hosting                 URL
+  ----------------------- ----------------------- --------------------------------------------------
+  Web frontend            Vercel                  https://krikbuzz-live-nine-flax.vercel.app
+
+  API and WebSocket       Render                  https://krikkbuzz-live-1.onrender.com
+  backend                                         
+
+  API health check        Render                  https://krikkbuzz-live-1.onrender.com/api/health
+  --------------------------------------------------------------------------------------------------
+
+The Next.js frontend uses `NEXT_PUBLIC_API_URL` to communicate with the
+deployed API. The API uses a Render-hosted PostgreSQL database.
+
+**Free-tier hosting note:** The Render free web service can spin down
+after inactivity. The first request after a quiet period may take longer
+while the service starts. The public health-check endpoint can be used
+to confirm API availability.
 
 ------------------------------------------------------------------------
 
@@ -332,7 +344,7 @@ Krikbuzz_Live/
 
 ------------------------------------------------------------------------
 
-## Run locally · Windows PowerShell
+## Run locally (Windows PowerShell)
 
 ### Prerequisites
 
