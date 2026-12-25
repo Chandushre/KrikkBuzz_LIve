@@ -420,18 +420,27 @@ All README screenshots are stored locally in [`docs/screenshots/`](docs/screensh
 
 ## Credits
 
-**Project:** Krikbuzz Live — Broadcast Edition  
-**Developer:** Chandu Shree  
-**GitHub:**
+**Project:** Krikbuzz Live — Broadcast Edition
+
+**Developer:** Chandu Shree
+
+**GitHub:**  
 [@Chandushre](https://github.com/Chandushre)
-**Live Website:**
+
+**Live Website:**  
 [Krikbuzz Live](https://krikbuzz-live-nine-flax.vercel.app)
-**Backend API:** 
+
+**Backend API:**  
 [Render API](https://krikkbuzz-live-1.onrender.com)
-**API Health Check:**
+
+**API Health Check:**  
 [Check API Status](https://krikkbuzz-live-1.onrender.com/api/health)
 
 <div align="center">
+
+**Built for cricket fans. Built to make every ball count. 🏏**
+
+</div>
 
 **Built for cricket fans. Built to make every ball count. 🏏**
 
