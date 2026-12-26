@@ -90,12 +90,6 @@ Krikbuzz Live uses an obsidian and midnight-navy visual system, electric-blue ac
   <img src="docs/screenshots/fan-zone-chat.webp" alt="Fan zone chat" width="100%">
 </p>
 
-### 07 · Ask the Match
-
-<p align="center">
-  <img src="docs/screenshots/ask-the-match.webp" alt="Ask the Match AI interface" width="100%">
-</p>
-
 ---
 
 ## What the product does
